@@ -1,0 +1,2606 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ayudia Clinic Tech - Evaluación de Dolor</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+--primary-color: #4361ee;
+--secondary-color: #3f37c9;
+--accent-color: #7209b7;
+--success-color: #06ffa5;
+--warning-color: #ff9e00;
+--danger-color: #f72585;
+--light-color: #f8f9fa;
+--dark-color: #212529;
+--gray-color: #6c757d;
+--light-gray: #e9ecef;
+--turquoise-color: #40E0D0;
+}
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+}
+body {
+font-family: 'Poppins', sans-serif;
+background-color: #f5f7ff;
+color: var(--dark-color);
+line-height: 1.6;
+overflow-x: hidden;
+}
+.container {
+max-width: 1000px;
+margin: 0 auto;
+padding: 20px;
+}
+.app-header {
+text-align: center;
+margin-bottom: 40px;
+padding: 30px 20px;
+background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+border-radius: 20px;
+color: white;
+box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+.app-header h1 {
+font-size: 2.5rem;
+margin-bottom: 10px;
+font-weight: 700;
+}
+.app-header p {
+font-size: 1.1rem;
+opacity: 0.9;
+max-width: 700px;
+margin: 0 auto;
+}
+.card {
+background: white;
+border-radius: 20px;
+padding: 30px;
+box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+margin-bottom: 30px;
+transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.card:hover {
+transform: translateY(-5px);
+box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+}
+.form-group {
+margin-bottom: 25px;
+}
+.form-group label {
+display: block;
+margin-bottom: 10px;
+font-weight: 500;
+color: var(--dark-color);
+}
+.form-control {
+width: 100%;
+padding: 15px;
+border: 2px solid var(--light-gray);
+border-radius: 12px;
+font-size: 1rem;
+transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.form-control:focus {
+border-color: var(--primary-color);
+box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+outline: none;
+}
+.btn {
+display: inline-block;
+padding: 14px 28px;
+background: var(--primary-color);
+color: white;
+border: none;
+border-radius: 12px;
+font-size: 1rem;
+font-weight: 600;
+cursor: pointer;
+transition: all 0.3s ease;
+text-align: center;
+text-decoration: none;
+}
+.btn:hover {
+background: var(--secondary-color);
+transform: translateY(-2px);
+box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+}
+.btn:active {
+transform: translateY(1px);
+}
+.btn-success {
+background: var(--success-color);
+color: var(--dark-color);
+}
+.btn-success:hover {
+background: #00d884;
+}
+.btn-block {
+display: block;
+width: 100%;
+}
+.btn:disabled {
+background: var(--gray-color);
+cursor: not-allowed;
+transform: none;
+}
+.progress-container {
+margin: 30px 0;
+}
+.progress {
+height: 10px;
+background: var(--light-gray);
+border-radius: 10px;
+overflow: hidden;
+}
+.progress-bar {
+height: 100%;
+background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+border-radius: 10px;
+width: 0%;
+transition: width 0.5s ease;
+}
+.test-section {
+display: none;
+}
+.test-section.active {
+display: block;
+animation: fadeIn 0.5s ease;
+}
+@keyframes fadeIn {
+from {
+opacity: 0;
+transform: translateY(20px);
+}
+to {
+opacity: 1;
+transform: translateY(0);
+}
+}
+.question-card {
+background: white;
+border-radius: 16px;
+padding: 25px;
+margin-bottom: 25px;
+box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+border-left: 5px solid var(--primary-color);
+}
+.question-card h3 {
+margin-bottom: 15px;
+color: var(--dark-color);
+}
+.section-title {
+font-size: 1.2rem;
+font-weight: 600;
+color: var(--primary-color);
+margin: 20px 0 10px 0;
+padding-bottom: 5px;
+border-bottom: 2px solid var(--light-gray);
+}
+.checkbox-group, .radio-group {
+display: flex;
+flex-wrap: wrap;
+gap: 12px;
+margin-top: 15px;
+}
+.checkbox-item, .radio-item {
+display: flex;
+align-items: center;
+background: var(--light-color);
+padding: 10px 15px;
+border-radius: 10px;
+cursor: pointer;
+transition: all 0.2s ease;
+}
+.checkbox-item:hover, .radio-item:hover {
+background: #e6e9ff;
+}
+.checkbox-item input, .radio-item input {
+margin-right: 8px;
+cursor: pointer;
+}
+.scale-container {
+display: flex;
+justify-content: space-between;
+margin-top: 20px;
+padding: 15px;
+background: var(--light-color);
+border-radius: 12px;
+}
+.scale-item {
+display: flex;
+flex-direction: column;
+align-items: center;
+cursor: pointer;
+transition: transform 0.2s ease;
+}
+.scale-item:hover {
+transform: scale(1.1);
+}
+.scale-item input {
+margin-bottom: 8px;
+}
+.scale-labels {
+display: flex;
+justify-content: space-between;
+margin-top: 10px;
+font-size: 0.85rem;
+color: var(--gray-color);
+}
+.pain-chart-simulation {
+margin: 20px 0;
+text-align: center;
+}
+.pain-options {
+display: flex;
+flex-direction: column;
+gap: 10px;
+margin-top: 20px;
+}
+.pain-option-btn {
+background: var(--light-color);
+border: 2px solid transparent;
+border-radius: 10px;
+padding: 12px;
+text-align: left;
+cursor: pointer;
+transition: all 0.3s ease;
+}
+.pain-option-btn:hover {
+background: #e6e9ff;
+}
+.pain-option-btn.selected {
+background: rgba(67, 97, 238, 0.1);
+border-color: var(--primary-color);
+color: var(--primary-color);
+}
+.likert-scale {
+display: flex;
+justify-content: space-between;
+margin-top: 20px;
+}
+.likert-item {
+display: flex;
+flex-direction: column;
+align-items: center;
+width: 18%;
+}
+.likert-item input {
+margin-bottom: 8px;
+}
+.likert-labels {
+display: flex;
+justify-content: space-between;
+margin-top: 10px;
+font-size: 0.8rem;
+color: var(--gray-color);
+}
+.completion-indicator {
+display: flex;
+align-items: center;
+justify-content: center;
+margin: 20px 0;
+padding: 15px;
+background: rgba(6, 255, 165, 0.1);
+border-radius: 12px;
+color: var(--success-color);
+font-weight: 600;
+opacity: 0;
+transition: opacity 0.5s ease;
+}
+.completion-indicator.show {
+opacity: 1;
+}
+.completion-indicator i {
+margin-right: 10px;
+font-size: 1.5rem;
+}
+.celebration {
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+pointer-events: none;
+z-index: 1000;
+display: flex;
+align-items: center;
+justify-content: center;
+opacity: 0;
+transition: opacity 0.5s ease;
+}
+.celebration.show {
+opacity: 1;
+}
+.celebration-content {
+background: white;
+padding: 40px;
+border-radius: 20px;
+box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+text-align: center;
+max-width: 500px;
+}
+.celebration-content i {
+font-size: 4rem;
+color: var(--success-color);
+margin-bottom: 20px;
+}
+.celebration-content h2 {
+margin-bottom: 15px;
+color: var(--dark-color);
+}
+.notification {
+position: fixed;
+top: 20px;
+right: 20px;
+background: white;
+padding: 15px 25px;
+border-radius: 12px;
+box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+border-left: 5px solid var(--danger-color);
+transform: translateX(150%);
+transition: transform 0.3s ease;
+z-index: 1001;
+}
+.notification.show {
+transform: translateX(0);
+}
+.notification i {
+margin-right: 10px;
+color: var(--danger-color);
+}
+.result-summary {
+background: white;
+border-radius: 16px;
+padding: 30px;
+margin-bottom: 30px;
+box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+.result-summary h3 {
+margin-bottom: 20px;
+color: var(--dark-color);
+border-bottom: 2px solid var(--light-gray);
+padding-bottom: 10px;
+}
+.result-item {
+margin-bottom: 15px;
+padding: 15px;
+background: var(--light-color);
+border-radius: 10px;
+}
+.result-item h4 {
+margin-bottom: 10px;
+color: var(--primary-color);
+}
+.result-item p {
+margin-bottom: 5px;
+}
+.risk-indicator {
+display: inline-block;
+padding: 5px 12px;
+border-radius: 20px;
+font-weight: 600;
+font-size: 0.9rem;
+}
+.risk-low {
+background: rgba(6, 255, 165, 0.2);
+color: #00a86b;
+}
+.risk-moderate {
+background: rgba(255, 158, 0, 0.2);
+color: #e67e00;
+}
+.risk-high {
+background: rgba(247, 37, 133, 0.2);
+color: #d63384;
+}
+.pain-type {
+display: inline-block;
+padding: 5px 12px;
+border-radius: 20px;
+font-weight: 600;
+font-size: 0.9rem;
+}
+.pain-nociceptive {
+background: rgba(67, 97, 238, 0.2);
+color: var(--secondary-color);
+}
+.pain-ambiguous {
+background: rgba(255, 158, 0, 0.2);
+color: #e67e00;
+}
+.pain-neuropathic {
+background: rgba(247, 37, 133, 0.2);
+color: #d63384;
+}
+.red-flag-indicator {
+display: inline-block;
+padding: 5px 12px;
+border-radius: 20px;
+font-weight: 600;
+font-size: 0.9rem;
+}
+.red-flag-cauda {
+background: rgba(247, 37, 133, 0.2);
+color: #d63384;
+}
+.red-flag-infection {
+background: rgba(255, 158, 0, 0.2);
+color: #e67e00;
+}
+.red-flag-fracture {
+background: rgba(67, 97, 238, 0.2);
+color: var(--secondary-color);
+}
+.red-flag-cancer {
+background: rgba(114, 9, 183, 0.2);
+color: var(--accent-color);
+}
+.red-flag-none {
+background: rgba(6, 255, 165, 0.2);
+color: #00a86b;
+}
+.hidden {
+display: none !important;
+}
+.radar-container {
+width: 100%;
+max-width: 500px;
+margin: 20px auto;
+}
+.radar-chart-container {
+position: relative;
+height: 400px;
+width: 100%;
+}
+@media (max-width: 768px) {
+.container {
+padding: 15px;
+}
+.app-header h1 {
+font-size: 2rem;
+}
+.card {
+padding: 20px;
+}
+.scale-container {
+flex-wrap: wrap;
+}
+.scale-item {
+width: 10%;
+margin-bottom: 10px;
+}
+.likert-scale {
+flex-wrap: wrap;
+}
+.likert-item {
+width: 18%;
+margin-bottom: 15px;
+}
+.pain-options {
+gap: 8px;
+}
+.pain-option-btn {
+padding: 10px;
+font-size: 0.9rem;
+}
+.radar-chart-container {
+height: 300px;
+}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<header class="app-header">
+<h1>Ayudia Clinic Tech</h1>
+<p>Evaluación integral del dolor para un diagnóstico preciso y tratamiento personalizado</p>
+</header>
+<!-- Pantalla de inicio -->
+<div id="start-screen" class="card test-section active">
+<h2 class="text-center mb-4">Bienvenido a Ayudia Clinic Tech</h2>
+<p class="text-center mb-4">Por favor, ingrese su código de verificación para comenzar la evaluación</p>
+<div class="form-group">
+<label for="verification-code">Código de Verificación</label>
+<input type="text" id="verification-code" class="form-control" placeholder="Ingrese su código">
+</div>
+<div class="text-center mt-4">
+<button id="start-evaluation" class="btn btn-block">Iniciar Evaluación</button>
+</div>
+</div>
+<!-- Test 2: Evaluación de Descriptores de dolor -->
+<div id="test2" class="test-section">
+<div class="card">
+<h2>Test 2: Evaluamos Descriptores de dolor</h2>
+<div class="progress-container">
+<div class="progress">
+<div id="test2-progress" class="progress-bar" style="width: 0%"></div>
+</div>
+<p class="text-center mt-2">Progreso: <span id="test2-progress-text">Pregunta 1 de 9</span></p>
+</div>
+<div id="test2-questions">
+<!-- Las preguntas se cargarán dinámicamente aquí -->
+</div>
+<div class="text-center mt-4">
+<button type="button" id="test2-prev" class="btn" style="display: none;">Anterior</button>
+<button type="button" id="test2-next" class="btn" disabled>Siguiente</button>
+</div>
+</div>
+</div>
+<!-- Test 1: Riesgo de Cronicidad -->
+<div id="test1" class="test-section">
+<div class="card">
+<h2>Test 1: Valora el riesgo de Cronicidad</h2>
+<p class="mb-4"><i>Crónico no es igual a para siempre</i></p>
+<p class="mb-4">Por favor, lea y responda las preguntas cuidadosamente. No tome demasiado tiempo para responder a las preguntas, sin embargo, es importante que las conteste todas. Siempre encontrará una respuesta para su situación particular.</p>
+<div class="progress-container">
+<div class="progress">
+<div id="test1-progress" class="progress-bar" style="width: 0%"></div>
+</div>
+<p class="text-center mt-2">Progreso: <span id="test1-progress-text">Pregunta 1 de 21</span></p>
+</div>
+<div id="test1-questions">
+<!-- Las preguntas se cargarán dinámicamente aquí -->
+</div>
+<div class="text-center mt-4">
+<button type="button" id="test1-prev" class="btn" style="display: none;">Anterior</button>
+<button type="button" id="test1-next" class="btn" disabled>Siguiente</button>
+</div>
+</div>
+</div>
+<!-- Resumen Test 1 con Gráfico Radar -->
+<div id="test1-summary" class="test-section">
+<div class="card">
+<h2 class="text-center mb-4">Resumen Test 1: Riesgo de Cronicidad</h2>
+<div class="result-summary">
+<h3>Gráfico de Radar - 11 Dimensiones del Dolor</h3>
+<div class="radar-container">
+<div class="radar-chart-container">
+<canvas id="radarChart"></canvas>
+</div>
+</div>
+<div class="result-item">
+<h4>Interpretación del Gráfico</h4>
+<p>El gráfico muestra sus puntuaciones en las 11 dimensiones del dolor evaluadas. Valores más altos indican mayor riesgo o impacto en esa dimensión.</p>
+</div>
+<div class="text-center mt-4">
+<button type="button" id="test1-summary-next" class="btn">Continuar</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Test 3: Extracción de Comorbilidades adyacentes -->
+<div id="test3" class="test-section">
+<div class="card">
+<h2>Test 3: Extrae Comorbilidades adyacentes</h2>
+<div class="progress-container">
+<div class="progress">
+<div id="test3-progress" class="progress-bar" style="width: 0%"></div>
+</div>
+<p class="text-center mt-2">Progreso: <span id="test3-progress-text">Pregunta 1 de 35</span></p>
+</div>
+<div id="test3-questions">
+<!-- Las preguntas se cargarán dinámicamente aquí -->
+</div>
+<div class="text-center mt-4">
+<button type="button" id="test3-prev" class="btn" style="display: none;">Anterior</button>
+<button type="button" id="test3-next" class="btn" disabled>Siguiente</button>
+</div>
+</div>
+</div>
+<!-- Test 0: Detección de Banderas Rojas -->
+<div id="test0" class="test-section">
+<div class="card">
+<h2>Test 0: Detección de Banderas Rojas</h2>
+<p class="mb-4">Por favor, responda a las siguientes preguntas para identificar posibles condiciones que requieren atención médica inmediata.</p>
+<div class="progress-container">
+<div class="progress">
+<div id="test0-progress" class="progress-bar" style="width: 0%"></div>
+</div>
+<p class="text-center mt-2">Progreso: <span id="test0-progress-text">Pregunta 1 de 20</span></p>
+</div>
+<div id="test0-questions">
+<!-- Las preguntas se cargarán dinámicamente aquí -->
+</div>
+<div class="text-center mt-4">
+<button type="button" id="test0-prev" class="btn" style="display: none;">Anterior</button>
+<button type="button" id="test0-next" class="btn" disabled>Siguiente</button>
+</div>
+</div>
+</div>
+<!-- Resultados -->
+<div id="results" class="test-section">
+<div class="card">
+<h2 class="text-center mb-4">Resultados de la Evaluación</h2>
+<div class="result-summary">
+<h3>Test 1: Riesgo de Cronicidad</h3>
+<div id="test1-results"></div>
+</div>
+<div class="result-summary">
+<h3>Test 2: Evaluación de Descriptores de dolor</h3>
+<div id="test2-results"></div>
+</div>
+<div class="result-summary">
+<h3>Test 3: Extracción de Comorbilidades adyacentes</h3>
+<div id="test3-results"></div>
+</div>
+<div class="text-center mt-4">
+<button type="button" id="finish-evaluation" class="btn">Finalizar Evaluación</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Notificación de error -->
+<div id="notification" class="notification">
+<i class="fas fa-exclamation-circle"></i>
+<span id="notification-message">Debes de rellenar el formulario completo para desbloquear este</span>
+</div>
+<!-- Celebración -->
+<div id="celebration" class="celebration">
+<div class="celebration-content">
+<i class="fas fa-trophy"></i>
+<h2>¡Felicidades!</h2>
+<p id="celebration-message">Has completado el test con éxito.</p>
+</div>
+</div>
+<!-- Audio para sonido de tecla -->
+<audio id="key-sound" preload="auto">
+<source src="https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3" type="audio/mpeg">
+</audio>
+<script>
+// Variables globales
+let verificationCode = '';
+let test0Completed = false;
+let test1Completed = false;
+let test2Completed = false;
+let test3Completed = false;
+let test0Data = {};
+let test1Data = {};
+let test2Data = {};
+let test3Data = {};
+let radarChartInstance = null;
+let radarChartImage = null;
+let painChartImage = null;
+// Variables para navegación de preguntas
+let currentQuestion0 = 0;
+let currentQuestion1 = 0;
+let currentQuestion2 = 0;
+let currentQuestion3 = 0;
+// Elementos del DOM
+const startScreen = document.getElementById('start-screen');
+const test0Section = document.getElementById('test0');
+const test1Section = document.getElementById('test1');
+const test1SummarySection = document.getElementById('test1-summary');
+const test2Section = document.getElementById('test2');
+const test3Section = document.getElementById('test3');
+const resultsSection = document.getElementById('results');
+const notification = document.getElementById('notification');
+const celebration = document.getElementById('celebration');
+const keySound = document.getElementById('key-sound');
+// Vibración (si el navegador/dispositivo lo permite)
+function vibrate(pattern = 200) {
+try {
+if (navigator.vibrate) navigator.vibrate(pattern);
+} catch (_) {}
+}
+// Definición de preguntas para cada test
+const test0Questions = [
+// Sección A: Cáncer
+{
+id: 1,
+type: 'radio',
+name: 'cancer-history',
+question: '1. ¿Has tenido cáncer alguna vez?',
+section: 'A',
+sectionTitle: 'A) Cáncer',
+options: [
+{ value: 'Sí', label: 'Sí' },
+{ value: 'No', label: 'No' }
+]
+},
+{
+id: 2,
+type: 'radio',
+name: 'weight-loss',
+question: '2. ¿Has perdido peso sin querer en los últimos 3–6 meses?',
+section: 'A',
+options: [
+{ value: 'Sí', label: 'Sí' },
+{ value: 'No', label: 'No' }
+]
+},
+{
+id: 3,
+type: 'radio',
+name: 'night-pain',
+question: '3. ¿Tienes dolor nocturno que no mejora al descansar?',
+section: 'A',
+options: [
+{ value: 'Sí', label: 'Sí' },
+{ value: 'No', label: 'No' }
+]
+},
+{
+id: 4,
+type: 'radio',
+name: 'fatigue-appetite',
+question: '4. ¿Te notas muy cansado, sin apetito o "hecho polvo" sin explicación?',
+section: 'A',
+options: [
+{ value: 'Sí', label: 'Sí' },
+{ value: 'No', label: 'No' }
+]
+},
+{
+id: 5,
+type: 'radio',
+name: 'pain-not-improve',
+question: '5. ¿Tu dolor no mejora nada tras 4–6 semanas de cuidados habituales?',
+section: 'A',
+options: [
+{ value: 'Sí', label: 'Sí' },
+{ value: 'No', label: 'No' }
+]
+},
+// Sección B: Infección
+{
+id: 6,
+type: 'radio',
+name: 'fever-chills',
+question: '6. ¿Tienes fiebre (≥38 °C) o escalofríos?',
+section: 'B',
+sectionTitle: 'B) Infección',
+options: [
+{ value: 'Sí', label: 'Sí' },
+{ value: 'No', label: 'No' }
+]
+},
+{
+id: 7,
+type: 'radio',
+name: 'immunosuppression',
+question: '7. ¿Tomas corticoides a largo plazo, tienes defensas bajas, VIH, trasplante o diabetes mal controlada?',
+section: 'B',
+options: [
+{ value: 'Sí', label: 'Sí' },
+{ value: 'No', label: 'No' }
+]
+},
+{
+id: 8,
+type: 'radio',
+name: 'drug-use-infection',
+question: '8. ¿Has usado drogas por vía intravenosa o tenido una infección reciente (urinaria, dental, piel, respiratoria)?',
+section: 'B',
+options: [
+{ value: 'Sí', label: 'Sí' },
+{ value: 'No', label: 'No' }
+]
+},
+{
+id: 9,
+type: 'radio',
+name: 'constant-pain-tapping',
+question: '9. ¿Tu dolor es constante y te duele al percutir/tocar la columna?',
+section: 'B',
+options: [
+{ value: 'Sí', label: 'Sí' },
+{ value: 'No', label: 'No' }
+]
+},
+{
+id: 10,
+type: 'radio',
+name: 'recent-surgery-wound',
+question: '10. ¿Has tenido cirugía reciente o una herida cerca de la zona?',
+section: 'B',
+options: [
+{ value: 'Sí', label: 'Sí' },
+{ value: 'No', label: 'No' }
+]
+},
+// Sección C: Fractura
+{
+id: 11,
+type: 'radio',
+name: 'major-impact',
+question: '11. ¿Has sufrido un golpe importante (accidente, caída desde altura)?',
+section: 'C',
+sectionTitle: 'C) Fractura',
+options: [
+{ value: 'Sí', label: 'Sí' },
+{ value: 'No', label: 'No' }
+]
+},
+{
+id: 12,
+type: 'radio',
+name: 'minor-impact-osteoporosis',
+question: '12. ¿Has tenido un golpe menor pero tienes osteoporosis o >70 años?',
+section: 'C',
+options: [
+{ value: 'Sí', label: 'Sí' },
+{ value: 'No', label: 'No' }
+]
+},
+{
+id: 13,
+type: 'radio',
+name: 'long-term-steroids',
+question: '13. ¿Usas corticoides desde hace tiempo?',
+section: 'C',
+options: [
+{ value: 'Sí', label: 'Sí' },
+{ value: 'No', label: 'No' }
+]
+},
+{
+id: 14,
+type: 'radio',
+name: 'localized-pain-deformity',
+question: '14. ¿Notas dolor muy localizado, con deformidad o duele al dar un golpecito sobre el hueso?',
+section: 'C',
+options: [
+{ value: 'Sí', label: 'Sí' },
+{ value: 'No', label: 'No' }
+]
+},
+{
+id: 15,
+type: 'radio',
+name: 'tingling-weakness-after-impact',
+question: '15. ¿Tras el golpe aparecieron hormigueos o debilidad?',
+section: 'C',
+options: [
+{ value: 'Sí', label: 'Sí' },
+{ value: 'No', label: 'No' }
+]
+},
+// Sección D: Síndrome de Cauda Equina (emergencia)
+{
+id: 16,
+type: 'radio',
+name: 'urination-difficulty',
+question: '16. ¿Tienes dificultad para orinar, no puedes empezar a orinar o hay incontinencia reciente?',
+section: 'D',
+sectionTitle: 'D) Síndrome de Cauda Equina (emergencia)',
+options: [
+{ value: 'Sí', label: 'Sí' },
+{ value: 'No', label: 'No' }
+]
+},
+{
+id: 17,
+type: 'radio',
+name: 'perineal-numbness',
+question: '17. ¿Notas entumecimiento en zona perineal/genital ("como sentado en una silla de montar")?',
+section: 'D',
+options: [
+{ value: 'Sí', label: 'Sí' },
+{ value: 'No', label: 'No' }
+]
+},
+{
+id: 18,
+type: 'radio',
+name: 'both-legs-weakness',
+question: '18. ¿Tienes debilidad en ambas piernas que va a más?',
+section: 'D',
+options: [
+{ value: 'Sí', label: 'Sí' },
+{ value: 'No', label: 'No' }
+]
+},
+{
+id: 19,
+type: 'radio',
+name: 'sciatica-both-legs',
+question: '19. ¿Dolor tipo ciática en ambas piernas o alteración del control de heces?',
+section: 'D',
+options: [
+{ value: 'Sí', label: 'Sí' },
+{ value: 'No', label: 'No' }
+]
+},
+{
+id: 20,
+type: 'radio',
+name: 'sexual-problems',
+question: '20. ¿Problemas sexuales nuevos desde que empezó el dolor lumbar?',
+section: 'D',
+options: [
+{ value: 'Sí', label: 'Sí' },
+{ value: 'No', label: 'No' }
+]
+}
+];
+const test1Questions = [
+{
+id: 1,
+type: 'checkbox',
+name: 'pain-location',
+question: '1. ¿Dónde le duele? Marque la(s) casilla(s) correspondiente(s)',
+options: [
+{ value: 'Cuello', label: 'Cuello' },
+{ value: 'Hombro', label: 'Hombro' },
+{ value: 'Brazo', label: 'Brazo' },
+{ value: 'Parte alta de la espalda', label: 'Parte alta de la espalda' },
+{ value: 'Parte baja', label: 'Parte baja' },
+{ value: 'Pierna', label: 'Pierna' },
+{ value: 'Otro', label: 'Otro' }
+]
+},
+{
+id: 2,
+type: 'radio',
+name: 'work-loss',
+question: '2. ¿Cuántos días de trabajo ha perdido a causa del dolor durante los últimos 18 meses? Marque sólo una.',
+options: [
+{ value: '0', label: '0 Días' },
+{ value: '1', label: '1 - 2 Días' },
+{ value: '2', label: '3- 7 Días' },
+{ value: '3', label: '8- 14 Días' },
+{ value: '4', label: '15-30 Días' },
+{ value: '5', label: '1 Mes' },
+{ value: '6', label: '2 Meses' },
+{ value: '7', label: '3- 6 Meses' },
+{ value: '8', label: '6–12 Meses' },
+{ value: '9', label: 'Más de un año' },
+{ value: '10', label: 'Más de 2 años' }
+]
+},
+{
+id: 3,
+type: 'radio',
+name: 'pain-duration',
+question: '3. ¿Desde hace cuánto tiempo sufre su dolor actual? Marque sólo una.',
+options: [
+{ value: '0', label: '0 Días' },
+{ value: '1', label: '1 - 2 Días' },
+{ value: '2', label: '3- 7 Días' },
+{ value: '3', label: '8- 14 Días' },
+{ value: '4', label: '15-30 Días' },
+{ value: '5', label: '1 Mes' },
+{ value: '6', label: '2 Meses' },
+{ value: '7', label: '3- 6 Meses' },
+{ value: '8', label: '6–12 Meses' },
+{ value: '9', label: 'Más de un año' },
+{ value: '10', label: 'Más de dos años' }
+]
+},
+{
+id: 4,
+type: 'scale',
+name: 'work-heavy',
+question: '4. ¿Es su trabajo pesado o monótono?',
+min: 0,
+max: 10,
+labels: ['0=No en absoluto', '10=Extremadamente']
+},
+{
+id: 5,
+type: 'scale',
+name: 'pain-week',
+question: '5. ¿Cómo calificaría usted el dolor que tuvo durante la semana pasada? Marque una.',
+min: 0,
+max: 10,
+labels: ['0=No dolor', '10=Peor dolor soportable']
+},
+{
+id: 6,
+type: 'scale',
+name: 'pain-3months',
+question: '6. En los últimos 3 meses, de media, ¿Cómo de malo fue su dolor en una escala de 0-10? Marque uno.',
+min: 0,
+max: 10,
+labels: ['0=No dolor', '10=Peor dolor soportable']
+},
+{
+id: 7,
+type: 'scale',
+name: 'pain-frequency',
+question: '7. ¿Con qué frecuencia diría usted que ha experimentado episodios de dolor, de media, durante los últimos tres meses? Marque uno.',
+min: 0,
+max: 10,
+labels: ['0=Nunca', '10=Siempre']
+},
+{
+id: 8,
+type: 'scale',
+name: 'pain-decrease',
+question: '8. ¿Cuánto es capaz de disminuir su dolor durante un día normal? Marque uno.',
+min: 0,
+max: 10,
+labels: ['0=No consigo disminuirlo', '10=Consigo eliminarlo por completo']
+},
+{
+id: 9,
+type: 'scale',
+name: 'anxiety',
+question: '9. ¿Cómo de tenso/a o ansioso/a se ha sentido durante la última semana? Marque uno.',
+min: 0,
+max: 10,
+labels: ['0=Absolutamente calmado y relajado', '10=Tenso y nervioso como nunca']
+},
+{
+id: 10,
+type: 'scale',
+name: 'depression',
+question: '10. ¿Cuánto se ha sentido molesto/a, por una sensación depresiva, durante la última semana? Marque uno.',
+min: 0,
+max: 10,
+labels: ['0=Nunca', '10=Extremadamente']
+},
+{
+id: 11,
+type: 'scale',
+name: 'risk-persistent',
+question: '11. En su opinión, ¿Cómo de grande es el riesgo de que su dolor actual puede llegar a ser persistente? Marque uno.',
+min: 0,
+max: 10,
+labels: ['0=Ningún riesgo', '10=Riesgo muy alto']
+},
+{
+id: 12,
+type: 'scale',
+name: 'work-probability',
+question: '12. ¿Cuáles son las probabilidades de que usted será capaz de trabajar en seis meses? Marque uno.',
+min: 0,
+max: 10,
+labels: ['0=Ninguna probabilidad', '10=Muchas posibilidades']
+},
+{
+id: 13,
+type: 'scale',
+name: 'job-satisfaction',
+question: '13. ¿Cuál es su grado de satisfacción con su trabajo?',
+min: 0,
+max: 10,
+labels: ['0=Absolutamente insatisfecho', '10=Completamente satisfecho']
+},
+{
+id: 14,
+type: 'scale',
+name: 'physical-activity-worse',
+question: '14. La actividad física hace que mi dolor empeore',
+min: 0,
+max: 10,
+labels: ['0=Completamente en desacuerdo', '10=Completamente de acuerdo']
+},
+{
+id: 15,
+type: 'scale',
+name: 'pain-increase-stop',
+question: '15. Un aumento del dolor indica que debo parar hasta que disminuya.',
+min: 0,
+max: 10,
+labels: ['0=Completamente en desacuerdo', '10=Completamente de acuerdo']
+},
+{
+id: 16,
+type: 'scale',
+name: 'work-with-pain',
+question: '16. No debería realizar mi trabajo habitual con mi dolor actual.',
+min: 0,
+max: 10,
+labels: ['0=Completamente en desacuerdo', '10=Completamente de acuerdo']
+},
+{
+id: 17,
+type: 'scale',
+name: 'light-activity',
+question: '17. Puedo realizar una actividad ligera durante una hora.',
+min: 0,
+max: 10,
+labels: ['0=No puedo hacerlo debido a mi Dolor', '10=El dolor no es un problema']
+},
+{
+id: 18,
+type: 'scale',
+name: 'walk-hour',
+question: '18. Puedo caminar durante una hora.',
+min: 0,
+max: 10,
+labels: ['0=No puedo hacerlo debido a mi Dolor', '10=El dolor no es un problema']
+},
+{
+id: 19,
+type: 'scale',
+name: 'housework',
+question: '19. Puedo hacer las tareas domésticas.',
+min: 0,
+max: 10,
+labels: ['0=No puedo hacerlo debido a mi Dolor', '10=El dolor no es un problema']
+},
+{
+id: 20,
+type: 'scale',
+name: 'weekly-shopping',
+question: '20. Puedo hacer la compra semanal.',
+min: 0,
+max: 10,
+labels: ['0=No puedo hacerlo debido a mi Dolor', '10=El dolor no es un problema']
+},
+{
+id: 21,
+type: 'scale',
+name: 'sleep-night',
+question: '21. Puedo dormir por la noche',
+min: 0,
+max: 10,
+labels: ['0=No puedo hacerlo debido a mi Dolor', '10=Puedo hacerlo sin problema']
+}
+];
+const test2Questions = [
+{
+id: 1,
+type: 'radio',
+name: 'burning',
+question: '1. ¿Tiene una sensación de quemazón (roce ortigas, alergia en la zona marcada)?',
+options: [
+{ value: '0', label: '0 = Nunca' },
+{ value: '1', label: '1 = Apenas perceptible' },
+{ value: '2', label: '2 = Ligeramente' },
+{ value: '3', label: '3 = Moderadamente' },
+{ value: '4', label: '4 = Fuerte' },
+{ value: '5', label: '5 = Muy fuerte' }
+]
+},
+{
+id: 2,
+type: 'radio',
+name: 'tingling',
+question: '2. ¿Tiene una sensación de hormigueo o cosquilleo (como una corriente eléctrica)?',
+options: [
+{ value: '0', label: '0 = Nunca' },
+{ value: '1', label: '1 = Apenas perceptible' },
+{ value: '2', label: '2 = Ligeramente' },
+{ value: '3', label: '3 = Moderadamente' },
+{ value: '4', label: '4 = Fuerte' },
+{ value: '5', label: '5 = Muy fuerte' }
+]
+},
+{
+id: 3,
+type: 'radio',
+name: 'light-touch',
+question: '3. ¿Le produce dolor cualquier ligero roce (ropa, sábanas)?',
+options: [
+{ value: '0', label: '0 = Nunca' },
+{ value: '1', label: '1 = Apenas perceptible' },
+{ value: '2', label: '2 = Ligeramente' },
+{ value: '3', label: '3 = Moderadamente' },
+{ value: '4', label: '4 = Fuerte' },
+{ value: '5', label: '5 = Muy fuerte' }
+]
+},
+{
+id: 4,
+type: 'radio',
+name: 'electric-shock',
+question: '4. ¿Tiene ataques de dolor repentinos, como descargas eléctricas, en la zona de dolor marcada?',
+options: [
+{ value: '0', label: '0 = Nunca' },
+{ value: '1', label: '1 = Apenas perceptible' },
+{ value: '2', label: '2 = Ligeramente' },
+{ value: '3', label: '3 = Moderadamente' },
+{ value: '4', label: '4 = Fuerte' },
+{ value: '5', label: '5 = Muy fuerte' }
+]
+},
+{
+id: 5,
+type: 'radio',
+name: 'cold-heat',
+question: '5. ¿Le produce dolor el contacto del frío o el calor (ducha) en esa zona?',
+options: [
+{ value: '0', label: '0 = Nunca' },
+{ value: '1', label: '1 = Apenas perceptible' },
+{ value: '2', label: '2 = Ligeramente' },
+{ value: '3', label: '3 = Moderadamente' },
+{ value: '4', label: '4 = Fuerte' },
+{ value: '5', label: '5 = Muy fuerte' }
+]
+},
+{
+id: 6,
+type: 'radio',
+name: 'light-pressure',
+question: '6. ¿Se desencadena el dolor con una ligera presión en la zona de dolor marcada (dedo)?',
+options: [
+{ value: '0', label: '0 = Nunca' },
+{ value: '1', label: '1 = Apenas perceptible' },
+{ value: '2', label: '2 = Ligeramente' },
+{ value: '3', label: '3 = Moderadamente' },
+{ value: '4', label: '4 = Fuerte' },
+{ value: '5', label: '5 = Muy fuerte' }
+]
+},
+{
+id: 7,
+type: 'radio',
+name: 'numbness',
+question: '7. ¿Tiene una sensación de entumecimiento (adormecimiento) en la zona de dolor marcada?',
+options: [
+{ value: '0', label: '0 = Nunca' },
+{ value: '1', label: '1 = Apenas perceptible' },
+{ value: '2', label: '2 = Ligeramente' },
+{ value: '3', label: '3 = Moderadamente' },
+{ value: '4', label: '4 = Fuerte' },
+{ value: '5', label: '5 = Muy fuerte' }
+]
+},
+{
+id: 8,
+type: 'pain-chart',
+name: 'pain-course',
+question: '8. Marque la descripción de la imagen que mejor describa el curso de su dolor:',
+options: [
+{ value: '0', label: 'Dolor constante con ligeras fluctuaciones' },
+{ value: '-1', label: 'Dolor constante con ataques de dolor' },
+{ value: '1', label: 'Ataques de dolor sin dolor entre los ataques' },
+{ value: '2', label: 'Ataques de dolor frecuentes con dolor entre los ataques' }
+]
+},
+{
+id: 9,
+type: 'radio',
+name: 'pain-radiate',
+question: '9. ¿El dolor se irradia a otras regiones?',
+options: [
+{ value: '2', label: 'Sí' },
+{ value: '0', label: 'No' }
+]
+}
+];
+const test3Questions = [
+// Parte A
+{
+id: 1,
+type: 'likert',
+name: 'morning-tiredness',
+question: '1. Me siento cansado cuando me levanto por la mañana',
+part: 'A'
+},
+{
+id: 2,
+type: 'likert',
+name: 'muscle-stiffness',
+question: '2. Siento mis músculos rígidos y doloridos',
+part: 'A'
+},
+{
+id: 3,
+type: 'likert',
+name: 'anxiety-attacks',
+question: '3. Tengo ataques de ansiedad',
+part: 'A'
+},
+{
+id: 4,
+type: 'likert',
+name: 'teeth-grinding',
+question: '4. Rechino o aprieto los dientes',
+part: 'A'
+},
+{
+id: 5,
+type: 'likert',
+name: 'bowel-problems',
+question: '5. Tengo problemas de diarrea y/o estreñimiento',
+part: 'A'
+},
+{
+id: 6,
+type: 'likert',
+name: 'daily-activities-help',
+question: '6. Necesito ayuda para hacer mis actividades de la vida diaria',
+part: 'A'
+},
+{
+id: 7,
+type: 'likert',
+name: 'light-sensitivity',
+question: '7. Soy sensible a las luces brillantes o intensas',
+part: 'A'
+},
+{
+id: 8,
+type: 'likert',
+name: 'easily-tired',
+question: '8. Me canso muy fácilmente cuando estoy físicamente activo',
+part: 'A'
+},
+{
+id: 9,
+type: 'likert',
+name: 'whole-body-pain',
+question: '9. Siento dolor en todo mi cuerpo',
+part: 'A'
+},
+{
+id: 10,
+type: 'likert',
+name: 'headaches',
+question: '10. Tengo dolores de cabeza',
+part: 'A'
+},
+{
+id: 11,
+type: 'likert',
+name: 'bladder-discomfort',
+question: '11. Siento molestia en la vejiga y/o quemazón al orinar',
+part: 'A'
+},
+{
+id: 12,
+type: 'likert',
+name: 'poor-sleep',
+question: '12. No duermo bien',
+part: 'A'
+},
+{
+id: 13,
+type: 'likert',
+name: 'concentration-difficulty',
+question: '13. Tengo dificultad para concentrarme',
+part: 'A'
+},
+{
+id: 14,
+type: 'likert',
+name: 'skin-problems',
+question: '14. Tengo problemas en la piel como sequedad, picor o sarpullido',
+part: 'A'
+},
+{
+id: 15,
+type: 'likert',
+name: 'stress-worsens-pain',
+question: '15. El estrés hace que mi dolor empeore',
+part: 'A'
+},
+{
+id: 16,
+type: 'likert',
+name: 'sad-depressed',
+question: '16. Me siento triste o deprimido',
+part: 'A'
+},
+{
+id: 17,
+type: 'likert',
+name: 'low-energy',
+question: '17. Tengo poca energía',
+part: 'A'
+},
+{
+id: 18,
+type: 'likert',
+name: 'neck-shoulder-tension',
+question: '18. Tengo tensión muscular en mi cuello y hombros',
+part: 'A'
+},
+{
+id: 19,
+type: 'likert',
+name: 'jaw-pain',
+question: '19. Tengo dolor en mi mandíbula',
+part: 'A'
+},
+{
+id: 20,
+type: 'likert',
+name: 'smell-sensitivity',
+question: '20. Algunos olores, como los perfumes, me marean y dan náuseas',
+part: 'A'
+},
+{
+id: 21,
+type: 'likert',
+name: 'frequent-urination',
+question: '21. Tengo que orinar frecuentemente',
+part: 'A'
+},
+{
+id: 22,
+type: 'likert',
+name: 'leg-discomfort',
+question: '22. Siento molestias en las piernas y las muevo constantemente cuando estoy en la cama',
+part: 'A'
+},
+{
+id: 23,
+type: 'likert',
+name: 'memory-problems',
+question: '23. Tengo dificultad para recordar cosas',
+part: 'A'
+},
+{
+id: 24,
+type: 'likert',
+name: 'childhood-trauma',
+question: '24. Sufrí un trauma psíquico de niño/a',
+part: 'A'
+},
+{
+id: 25,
+type: 'likert',
+name: 'pelvic-pain',
+question: '25. Tengo dolor en la zona de la pelvis',
+part: 'A'
+},
+// Parte B (añadido el prefijo "¿Te han diagnosticado de ...?")
+{
+id: 26,
+type: 'radio',
+name: 'restless-legs',
+question: '1. ¿Te han diagnosticado de síndrome de piernas inquietas?',
+part: 'B',
+options: [{ value: 'Sí', label: 'Sí' }, { value: 'No', label: 'No' }]
+},
+{
+id: 27,
+type: 'radio',
+name: 'chronic-fatigue',
+question: '2. ¿Te han diagnosticado de síndrome de fatiga crónica?',
+part: 'B',
+options: [{ value: 'Sí', label: 'Sí' }, { value: 'No', label: 'No' }]
+},
+{
+id: 28,
+type: 'radio',
+name: 'fibromyalgia',
+question: '3. ¿Te han diagnosticado de fibromialgia?',
+part: 'B',
+options: [{ value: 'Sí', label: 'Sí' }, { value: 'No', label: 'No' }]
+},
+{
+id: 29,
+type: 'radio',
+name: 'tmj-disorder',
+question: '4. ¿Te han diagnosticado de enfermedad de la articulación temporo-mandibular?',
+part: 'B',
+options: [{ value: 'Sí', label: 'Sí' }, { value: 'No', label: 'No' }]
+},
+{
+id: 30,
+type: 'radio',
+name: 'migraine',
+question: '5. ¿Te han diagnosticado de migraña o cefalea tensional?',
+part: 'B',
+options: [{ value: 'Sí', label: 'Sí' }, { value: 'No', label: 'No' }]
+},
+{
+id: 31,
+type: 'radio',
+name: 'irritable-bowel',
+question: '6. ¿Te han diagnosticado de síndrome de colon irritable?',
+part: 'B',
+options: [{ value: 'Sí', label: 'Sí' }, { value: 'No', label: 'No' }]
+},
+{
+id: 32,
+type: 'radio',
+name: 'chemical-sensitivity',
+question: '7. ¿Te han diagnosticado de sensibilidad química múltiple?',
+part: 'B',
+options: [{ value: 'Sí', label: 'Sí' }, { value: 'No', label: 'No' }]
+},
+{
+id: 33,
+type: 'radio',
+name: 'cervical-injury',
+question: '8. ¿Te han diagnosticado de lesión cervical (incluyendo latigazo cervical)?',
+part: 'B',
+options: [{ value: 'Sí', label: 'Sí' }, { value: 'No', label: 'No' }]
+},
+{
+id: 34,
+type: 'radio',
+name: 'anxiety-panic',
+question: '9. ¿Te han diagnosticado de ansiedad o ataques de pánico?',
+part: 'B',
+options: [{ value: 'Sí', label: 'Sí' }, { value: 'No', label: 'No' }]
+},
+{
+id: 35,
+type: 'radio',
+name: 'depression',
+question: '10. ¿Te han diagnosticado de depresión?',
+part: 'B',
+options: [{ value: 'Sí', label: 'Sí' }, { value: 'No', label: 'No' }]
+}
+];
+// Event Listeners
+document.getElementById('start-evaluation').addEventListener('click', startEvaluation);
+document.getElementById('test0-next').addEventListener('click', () => nextQuestion(0));
+document.getElementById('test0-prev').addEventListener('click', () => prevQuestion(0));
+document.getElementById('test1-next').addEventListener('click', () => nextQuestion(1));
+document.getElementById('test1-prev').addEventListener('click', () => prevQuestion(1));
+document.getElementById('test1-summary-next').addEventListener('click', () => {
+    // Verificar condiciones para mostrar test3
+    if (test2Data.totalScore >= 13 && test2Data.totalScore <= 18 && test1Data.riskLevel === 'Alto') {
+        test1SummarySection.classList.remove('active');
+        test3Section.classList.add('active');
+        currentQuestion3 = 0;
+        showQuestion(3, currentQuestion3);
+    } else {
+        // Ir directamente al Test 0
+        test1SummarySection.classList.remove('active');
+        test0Section.classList.add('active');
+        currentQuestion0 = 0;
+        showQuestion(0, currentQuestion0);
+    }
+});
+document.getElementById('test2-next').addEventListener('click', () => nextQuestion(2));
+document.getElementById('test2-prev').addEventListener('click', () => prevQuestion(2));
+document.getElementById('test3-next').addEventListener('click', () => nextQuestion(3));
+document.getElementById('test3-prev').addEventListener('click', () => prevQuestion(3));
+document.getElementById('finish-evaluation').addEventListener('click', () => {
+    window.location.reload();
+});
+// Función para iniciar la evaluación
+function startEvaluation() {
+    const codeInput = document.getElementById('verification-code');
+    if (codeInput.value.trim() === '') {
+        showNotification('Por favor, ingrese un código de verificación');
+        return;
+    }
+    verificationCode = codeInput.value.trim();
+    startScreen.classList.remove('active');
+    test2Section.classList.add('active');
+    currentQuestion2 = 0;
+    showQuestion(2, currentQuestion2);
+}
+// Función para mostrar una pregunta
+function showQuestion(testNumber, questionIndex) {
+    const questionsContainer = document.getElementById(`test${testNumber}-questions`);
+    const question = getQuestion(testNumber, questionIndex);
+    questionsContainer.innerHTML = '';
+    
+    // Para el test0, mostramos el título de la sección si es la primera pregunta de esa sección
+    if (testNumber === 0 && question.sectionTitle) {
+        const prevQuestion = questionIndex > 0 ? test0Questions[questionIndex - 1] : null;
+        if (!prevQuestion || prevQuestion.section !== question.section) {
+            const sectionTitle = document.createElement('div');
+            sectionTitle.className = 'section-title';
+            sectionTitle.textContent = question.sectionTitle;
+            questionsContainer.appendChild(sectionTitle);
+        }
+    }
+    
+    const questionCard = document.createElement('div');
+    questionCard.className = 'question-card';
+    const questionTitle = document.createElement('h3');
+    questionTitle.textContent = question.question;
+    questionCard.appendChild(questionTitle);
+    
+    if (question.type === 'checkbox') {
+        const checkboxGroup = document.createElement('div');
+        checkboxGroup.className = 'checkbox-group';
+        question.options.forEach(option => {
+            const checkboxItem = document.createElement('div');
+            checkboxItem.className = 'checkbox-item';
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.id = `${question.name}-${option.value}`;
+            checkbox.name = question.name;
+            checkbox.value = option.value;
+            if (test1Data[question.name] && test1Data[question.name].includes(option.value)) {
+                checkbox.checked = true;
+            }
+            checkbox.addEventListener('change', () => {
+                keySound.currentTime = 0;
+                keySound.play().catch(e => console.log('Error al reproducir sonido:', e));
+                updateQuestionAnswer(testNumber, questionIndex, question.name, checkbox);
+                updateNextButtonState(testNumber, questionIndex);
+            });
+            const label = document.createElement('label');
+            label.htmlFor = checkbox.id;
+            label.textContent = option.label;
+            checkboxItem.appendChild(checkbox);
+            checkboxItem.appendChild(label);
+            checkboxGroup.appendChild(checkboxItem);
+        });
+        questionCard.appendChild(checkboxGroup);
+    } else if (question.type === 'radio') {
+        const radioGroup = document.createElement('div');
+        radioGroup.className = 'radio-group';
+        question.options.forEach(option => {
+            const radioItem = document.createElement('div');
+            radioItem.className = 'radio-item';
+            const radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.id = `${question.name}-${option.value}`;
+            radio.name = question.name;
+            radio.value = option.value;
+            const testData = getTestData(testNumber);
+            if (testData[question.name] === option.value) {
+                radio.checked = true;
+            }
+            radio.addEventListener('change', () => {
+                keySound.currentTime = 0;
+                keySound.play().catch(e => console.log('Error al reproducir sonido:', e));
+                updateQuestionAnswer(testNumber, questionIndex, question.name, radio);
+                updateNextButtonState(testNumber, questionIndex);
+            });
+            const label = document.createElement('label');
+            label.htmlFor = radio.id;
+            label.textContent = option.label;
+            radioItem.appendChild(radio);
+            radioItem.appendChild(label);
+            radioGroup.appendChild(radioItem);
+        });
+        questionCard.appendChild(radioGroup);
+    } else if (question.type === 'scale') {
+        const scaleContainer = document.createElement('div');
+        scaleContainer.className = 'scale-container';
+        for (let i = question.min; i <= question.max; i++) {
+            const scaleItem = document.createElement('div');
+            scaleItem.className = 'scale-item';
+            const radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.id = `${question.name}-${i}`;
+            radio.name = question.name;
+            radio.value = i;
+            const testData = getTestData(testNumber);
+            if (testData[question.name] == i) {
+                radio.checked = true;
+            }
+            radio.addEventListener('change', () => {
+                keySound.currentTime = 0;
+                keySound.play().catch(e => console.log('Error al reproducir sonido:', e));
+                updateQuestionAnswer(testNumber, questionIndex, question.name, radio);
+                updateNextButtonState(testNumber, questionIndex);
+            });
+            const label = document.createElement('label');
+            label.htmlFor = radio.id;
+            label.textContent = i;
+            scaleItem.appendChild(radio);
+            scaleItem.appendChild(label);
+            scaleContainer.appendChild(scaleItem);
+        }
+        questionCard.appendChild(scaleContainer);
+        const scaleLabels = document.createElement('div');
+        scaleLabels.className = 'scale-labels';
+        const leftLabel = document.createElement('span');
+        leftLabel.textContent = question.labels[0];
+        const rightLabel = document.createElement('span');
+        rightLabel.textContent = question.labels[1];
+        scaleLabels.appendChild(leftLabel);
+        scaleLabels.appendChild(rightLabel);
+        questionCard.appendChild(scaleLabels);
+    } else if (question.type === 'likert') {
+        const likertScale = document.createElement('div');
+        likertScale.className = 'likert-scale';
+        for (let i = 0; i <= 4; i++) {
+            const likertItem = document.createElement('div');
+            likertItem.className = 'likert-item';
+            const radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.id = `${question.name}-${i}`;
+            radio.name = question.name;
+            radio.value = i;
+            const testData = getTestData(testNumber);
+            if (testData[question.name] == i) {
+                radio.checked = true;
+            }
+            radio.addEventListener('change', () => {
+                keySound.currentTime = 0;
+                keySound.play().catch(e => console.log('Error al reproducir sonido:', e));
+                updateQuestionAnswer(testNumber, questionIndex, question.name, radio);
+                updateNextButtonState(testNumber, questionIndex);
+            });
+            const label = document.createElement('label');
+            label.htmlFor = radio.id;
+            label.textContent = i;
+            likertItem.appendChild(radio);
+            likertItem.appendChild(label);
+            likertScale.appendChild(likertItem);
+        }
+        questionCard.appendChild(likertScale);
+        const likertLabels = document.createElement('div');
+        likertLabels.className = 'likert-labels';
+        ['Nunca','Rara vez','A veces','A menudo','Siempre'].forEach(labelText => {
+            const label = document.createElement('span');
+            label.textContent = labelText;
+            likertLabels.appendChild(label);
+        });
+        questionCard.appendChild(likertLabels);
+    } else if (question.type === 'pain-chart') {
+        const painChartContainer = document.createElement('div');
+        painChartContainer.className = 'pain-chart-simulation';
+        const canvas = document.createElement('canvas');
+        canvas.id = 'painChart';
+        canvas.width = 400;
+        canvas.height = 200;
+        painChartContainer.appendChild(canvas);
+        questionCard.appendChild(painChartContainer);
+        
+        const painOptions = document.createElement('div');
+        painOptions.className = 'pain-options';
+        question.options.forEach(option => {
+            const optionBtn = document.createElement('button');
+            optionBtn.type = 'button';
+            optionBtn.className = 'pain-option-btn';
+            optionBtn.setAttribute('data-option', option.value);
+            optionBtn.textContent = option.label;
+            const testData = getTestData(testNumber);
+            if (testData[question.name] === option.value) {
+                optionBtn.classList.add('selected');
+            }
+            optionBtn.addEventListener('click', function() {
+                keySound.currentTime = 0;
+                keySound.play().catch(e => console.log('Error al reproducir sonido:', e));
+                const optionValue = this.getAttribute('data-option');
+                updatePainChart(optionValue);
+                updateQuestionAnswer(testNumber, questionIndex, question.name, { value: optionValue });
+                document.querySelectorAll('.pain-option-btn').forEach(btn => btn.classList.remove('selected'));
+                this.classList.add('selected');
+                updateNextButtonState(testNumber, questionIndex);
+            });
+            painOptions.appendChild(optionBtn);
+        });
+        questionCard.appendChild(painOptions);
+        
+        setTimeout(() => {
+            initPainChart();
+        }, 100);
+    }
+    
+    questionsContainer.appendChild(questionCard);
+    
+    const totalQuestions = getTotalQuestions(testNumber);
+    document.getElementById(`test${testNumber}-progress-text`).textContent = `Progreso: Pregunta ${questionIndex + 1} de ${totalQuestions}`;
+    const progress = ((questionIndex + 1) / totalQuestions) * 100;
+    document.getElementById(`test${testNumber}-progress`).style.width = `${progress}%`;
+    
+    const prevBtn = document.getElementById(`test${testNumber}-prev`);
+    prevBtn.style.display = questionIndex > 0 ? 'inline-block' : 'none';
+    
+    updateNextButtonState(testNumber, questionIndex);
+}
+function updateNextButtonState(testNumber, questionIndex) {
+    const nextBtn = document.getElementById(`test${testNumber}-next`);
+    nextBtn.disabled = !isQuestionAnswered(testNumber, questionIndex);
+}
+function getQuestion(testNumber, questionIndex) {
+    if (testNumber === 0) return test0Questions[questionIndex];
+    if (testNumber === 1) return test1Questions[questionIndex];
+    if (testNumber === 2) return test2Questions[questionIndex];
+    if (testNumber === 3) return test3Questions[questionIndex];
+    return null;
+}
+function getTotalQuestions(testNumber) {
+    if (testNumber === 0) return test0Questions.length;
+    if (testNumber === 1) return test1Questions.length;
+    if (testNumber === 2) return test2Questions.length;
+    if (testNumber === 3) return test3Questions.length;
+    return 0;
+}
+function getTestData(testNumber) {
+    if (testNumber === 0) return test0Data;
+    if (testNumber === 1) return test1Data;
+    if (testNumber === 2) return test2Data;
+    if (testNumber === 3) return test3Data;
+    return {};
+}
+function updateQuestionAnswer(testNumber, questionIndex, questionName, input) {
+    const testData = getTestData(testNumber);
+    const question = getQuestion(testNumber, questionIndex);
+    
+    if (input.type === 'checkbox') {
+        if (!testData[questionName]) {
+            testData[questionName] = [];
+        }
+        if (input.checked) {
+            if (!testData[questionName].includes(input.value)) {
+                testData[questionName].push(input.value);
+            }
+        } else {
+            testData[questionName] = testData[questionName].filter(value => value !== input.value);
+        }
+    } else if (input.type === 'radio') {
+        testData[questionName] = input.value;
+    } else if (input.value !== undefined) {
+        testData[questionName] = input.value;
+    }
+}
+function isQuestionAnswered(testNumber, questionIndex) {
+    const question = getQuestion(testNumber, questionIndex);
+    const testData = getTestData(testNumber);
+    
+    if (question.type === 'checkbox') {
+        return testData[question.name] && testData[question.name].length > 0;
+    }
+    if (['radio','scale','likert','pain-chart'].includes(question.type)) {
+        return testData[question.name] !== undefined;
+    }
+    return false;
+}
+// Navegación
+function nextQuestion(testNumber) {
+    let currentQuestion, totalQuestions;
+    
+    if (testNumber === 0) {
+        currentQuestion = currentQuestion0;
+        totalQuestions = getTotalQuestions(0);
+    } else if (testNumber === 1) {
+        currentQuestion = currentQuestion1;
+        totalQuestions = getTotalQuestions(1);
+    } else if (testNumber === 2) {
+        currentQuestion = currentQuestion2;
+        totalQuestions = getTotalQuestions(2);
+    } else {
+        currentQuestion = currentQuestion3;
+        totalQuestions = getTotalQuestions(3);
+    }
+    
+    if (currentQuestion < totalQuestions - 1) {
+        if (testNumber === 0) {
+            currentQuestion0++;
+            showQuestion(0, currentQuestion0);
+        } else if (testNumber === 1) {
+            currentQuestion1++;
+            showQuestion(1, currentQuestion1);
+        } else if (testNumber === 2) {
+            currentQuestion2++;
+            showQuestion(2, currentQuestion2);
+        } else {
+            currentQuestion3++;
+            showQuestion(3, currentQuestion3);
+        }
+    } else {
+        if (testNumber === 0) {
+            if (validateTest0()) {
+                showTest0CompletionMessage();
+            } else {
+                showNotification('Debes responder todas las preguntas antes de continuar');
+            }
+        } else if (testNumber === 1) {
+            if (validateTest1()) {
+                goToTest1Summary();
+            } else {
+                showNotification('Debes responder todas las preguntas antes de continuar');
+            }
+        } else if (testNumber === 2) {
+            if (validateTest2()) {
+                goToTest1();
+            } else {
+                showNotification('Debes responder todas las preguntas antes de continuar');
+            }
+        } else if (testNumber === 3) {
+            if (validateTest3()) {
+                // Ir al Test 0 después del Test 3
+                collectTest3Data();
+                vibrate([180, 80, 180]);
+                showCelebration('¡Test 3 completado con éxito!');
+                setTimeout(() => {
+                    test3Section.classList.remove('active');
+                    test0Section.classList.add('active');
+                    currentQuestion0 = 0;
+                    showQuestion(0, currentQuestion0);
+                }, 2000);
+            } else {
+                showNotification('Debes responder todas las preguntas antes de continuar');
+            }
+        }
+    }
+}
+function prevQuestion(testNumber) {
+    if (testNumber === 0 && currentQuestion0 > 0) {
+        currentQuestion0--;
+        showQuestion(0, currentQuestion0);
+    } else if (testNumber === 1 && currentQuestion1 > 0) {
+        currentQuestion1--;
+        showQuestion(1, currentQuestion1);
+    } else if (testNumber === 2 && currentQuestion2 > 0) {
+        currentQuestion2--;
+        showQuestion(2, currentQuestion2);
+    } else if (testNumber === 3 && currentQuestion3 > 0) {
+        currentQuestion3--;
+        showQuestion(3, currentQuestion3);
+    }
+}
+// Gráfico de dolor
+function initPainChart() {
+    const ctx = document.getElementById('painChart');
+    if (!ctx) return;
+    const context = ctx.getContext('2d');
+    if (window.painChartInstance) window.painChartInstance.destroy();
+    window.painChartInstance = new Chart(context, {
+        type: 'line',
+        data: {
+            labels: ['0','1','2','3','4','5','6','7','8','9','10'],
+            datasets: [{
+                label: 'Intensidad del dolor',
+                data: [5,5,5,5,5,5,5,5,5,5,5],
+                borderColor: '#40E0D0',
+                backgroundColor: 'rgba(64, 224, 208, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 10,
+                    title: {
+                        display: true,
+                        text: 'Intensidad del dolor'
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Tiempo'
+                    }
+                }
+            }
+        }
+    });
+}
+function updatePainChart(option) {
+    if (!window.painChartInstance) return;
+    const painPatterns = {
+        '0': [5, 5.2, 4.8, 5.1, 4.9, 5.3, 4.7, 5.2, 4.8, 5.1, 4.9],
+        '-1': [5, 5, 5, 7, 5, 5, 8, 5, 5, 6, 5],
+        '1': [0, 0, 0, 8, 0, 0, 0, 7, 0, 0, 0],
+        '2': [3, 3, 7, 3, 3, 8, 3, 3, 6, 3, 3]
+    };
+    window.painChartInstance.data.datasets[0].data = painPatterns[option];
+    window.painChartInstance.update();
+    
+    // Guardar la imagen del gráfico después de actualizarlo
+    setTimeout(() => {
+        const canvas = document.getElementById('painChart');
+        if (canvas) {
+            canvas.toBlob(blob => {
+                painChartImage = blob;
+            }, 'image/png');
+        }
+    }, 500);
+}
+// Crear gráfico de radar
+function createRadarChart() {
+    // Calcular los valores para cada dimensión
+    const dimensions = [
+        { name: 'Intensidad del dolor', value: parseInt(test1Data['pain-week']) || 0 },
+        { name: 'Dolor continuo', value: parseInt(test1Data['pain-frequency']) || 0 },
+        { name: 'Sitios de dolor', value: Math.min((test1Data['pain-location'] || []).length, 5) * 2 },
+        { name: 'Duración del dolor', value: parseInt(test1Data['pain-duration']) || 0 },
+        { name: 'Expectativas de recuperación (riesgo)', value: parseInt(test1Data['risk-persistent']) || 0 },
+        { name: 'Autoeficacia ante el dolor (riesgo)', value: 10 - (parseInt(test1Data['work-probability']) || 0) },
+        { name: 'Evitación por miedo', value: (
+            (parseInt(test1Data['physical-activity-worse']) || 0) + 
+            (parseInt(test1Data['pain-increase-stop']) || 0) + 
+            (parseInt(test1Data['work-with-pain']) || 0)
+        ) / 3 },
+        { name: 'Distrés mental', value: (
+            (parseInt(test1Data['anxiety']) || 0) + 
+            (parseInt(test1Data['depression']) || 0)
+        ) / 2 },
+        { name: 'Problemas de sueño', value: 10 - (parseInt(test1Data['sleep-night']) || 0) },
+        { name: 'Capacidad laboral (riesgo)', value: parseInt(test1Data['work-loss']) || 0 },
+        { name: 'Carga de trabajo', value: parseInt(test1Data['work-heavy']) || 0 }
+    ];
+    
+    const ctx = document.getElementById('radarChart').getContext('2d');
+    
+    // Destruir gráfico anterior si existe
+    if (radarChartInstance) {
+        radarChartInstance.destroy();
+    }
+    
+    radarChartInstance = new Chart(ctx, {
+        type: 'radar',
+        data: {
+            labels: dimensions.map(d => d.name),
+            datasets: [{
+                label: 'Puntuación',
+                data: dimensions.map(d => d.value),
+                backgroundColor: 'rgba(67, 97, 238, 0.2)',
+                borderColor: 'rgba(67, 97, 238, 1)',
+                pointBackgroundColor: 'rgba(67, 97, 238, 1)',
+                pointBorderColor: '#fff',
+                pointHoverBackgroundColor: '#fff',
+                pointHoverBorderColor: 'rgba(67, 97, 238, 1)'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                r: {
+                    angleLines: {
+                        display: true
+                    },
+                    suggestedMin: 0,
+                    suggestedMax: 10,
+                    ticks: {
+                        stepSize: 2
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+    
+    // Guardar imagen del gráfico
+    setTimeout(() => {
+        const canvas = document.getElementById('radarChart');
+        canvas.toBlob(blob => {
+            radarChartImage = blob;
+        }, 'image/png');
+    }, 500);
+}
+// Validaciones
+function validateTest0() {
+    for (let i=0; i<test0Questions.length; i++) {
+        if (!isQuestionAnswered(0, i)) return false;
+    }
+    return true;
+}
+function validateTest1() {
+    for (let i=0; i<test1Questions.length; i++) {
+        if (!isQuestionAnswered(1, i)) return false;
+    }
+    return true;
+}
+function validateTest2() {
+    for (let i=0; i<test2Questions.length; i++) {
+        if (!isQuestionAnswered(2, i)) return false;
+    }
+    return true;
+}
+function validateTest3() {
+    for (let i=0; i<test3Questions.length; i++) {
+        if (!isQuestionAnswered(3, i)) return false;
+    }
+    return true;
+}
+// Transiciones entre tests (añadimos vibración aquí)
+function goToTest1() {
+    collectTest2Data();
+    vibrate([120, 60, 120]); // vibración al completar Test 2
+    showCelebration('¡Test 2 completado con éxito!');
+    setTimeout(() => {
+        test2Section.classList.remove('active');
+        test1Section.classList.add('active');
+        currentQuestion1 = 0;
+        showQuestion(1, currentQuestion1);
+    }, 2000);
+}
+function goToTest1Summary() {
+    collectTest1Data();
+    vibrate([120, 60, 120]); // vibración al completar Test 1
+    showCelebration('¡Test 1 completado con éxito!');
+    setTimeout(() => {
+        test1Section.classList.remove('active');
+        test1SummarySection.classList.add('active');
+        createRadarChart();
+    }, 2000);
+}
+// Final de Test 0
+function showTest0CompletionMessage() {
+    collectTest0Data();
+    vibrate([180, 80, 180]); // vibración más marcada al completar el test
+    const completionMessage = document.createElement('div');
+    completionMessage.className = 'completion-indicator show';
+    completionMessage.innerHTML = '<i class="fas fa-check-circle"></i> <span>Dale a "Enviar todos los datos"</span>';
+    const questionsContainer = document.getElementById('test0-questions');
+    questionsContainer.appendChild(completionMessage);
+    document.getElementById('test0-prev').style.display = 'none';
+    document.getElementById('test0-next').style.display = 'none';
+    const submitBtn = document.createElement('button');
+    submitBtn.id = 'submit-all';
+    submitBtn.className = 'btn btn-success';
+    submitBtn.textContent = 'Enviar todos los datos';
+    submitBtn.addEventListener('click', submitAllData);
+    const buttonContainer = document.querySelector('#test0 .text-center.mt-4');
+    buttonContainer.innerHTML = '';
+    buttonContainer.appendChild(submitBtn);
+}
+// Recopilación de datos
+function collectTest0Data() {
+    // Evaluar las respuestas para determinar las banderas rojas
+    let hasCaudaEquina = false;
+    let hasInfection = false;
+    let hasFracture = false;
+    let hasCancer = false;
+    
+    // Verificar sección D (Cauda Equina) - preguntas 16-20
+    for (let i = 15; i < 20; i++) {
+        const question = test0Questions[i];
+        if (test0Data[question.name] === 'Sí') {
+            hasCaudaEquina = true;
+            break;
+        }
+    }
+    
+    // Verificar sección B (Infección) - preguntas 6-10
+    if (!hasCaudaEquina) {
+        for (let i = 5; i < 10; i++) {
+            const question = test0Questions[i];
+            if (test0Data[question.name] === 'Sí') {
+                hasInfection = true;
+                break;
+            }
+        }
+    }
+    
+    // Verificar sección C (Fractura) - preguntas 11-15
+    if (!hasCaudaEquina && !hasInfection) {
+        for (let i = 10; i < 15; i++) {
+            const question = test0Questions[i];
+            if (test0Data[question.name] === 'Sí') {
+                hasFracture = true;
+                break;
+            }
+        }
+    }
+    
+    // Verificar sección A (Cáncer) - preguntas 1-5
+    if (!hasCaudaEquina && !hasInfection && !hasFracture) {
+        for (let i = 0; i < 5; i++) {
+            const question = test0Questions[i];
+            if (test0Data[question.name] === 'Sí') {
+                hasCancer = true;
+                break;
+            }
+        }
+    }
+    
+    // Determinar el resultado
+    if (hasCaudaEquina) {
+        test0Data.result = 'Síndrome de Cauda Equina';
+        test0Data.resultClass = 'red-flag-cauda';
+    } else if (hasInfection) {
+        test0Data.result = 'Infección';
+        test0Data.resultClass = 'red-flag-infection';
+    } else if (hasFracture) {
+        test0Data.result = 'Fractura';
+        test0Data.resultClass = 'red-flag-fracture';
+    } else if (hasCancer) {
+        test0Data.result = '-OMA';
+        test0Data.resultClass = 'red-flag-cancer';
+    } else {
+        test0Data.result = 'No se detectan red flags';
+        test0Data.resultClass = 'red-flag-none';
+    }
+}
+function collectTest1Data() {
+    let totalScore = 0;
+    const painZonesCount = Math.min(test1Data['pain-location'] ? test1Data['pain-location'].length : 0, 5);
+    totalScore += painZonesCount * 2;
+    
+    for (let i = 1; i < test1Questions.length; i++) {
+        const question = test1Questions[i];
+        if (test1Data[question.name] !== undefined) {
+            const value = parseInt(test1Data[question.name]);
+            const invertedQuestions = [8,12,13,17,18,19,20,21];
+            if (invertedQuestions.includes(i + 1)) {
+                totalScore += 10 - value;
+            } else {
+                totalScore += value;
+            }
+        }
+    }
+    
+    test1Data.totalScore = totalScore;
+    
+    if (totalScore < 105) {
+        test1Data.riskLevel = 'Bajo';
+        test1Data.riskClass = 'risk-low';
+    } else if (totalScore <= 129) {
+        test1Data.riskLevel = 'Moderado';
+        test1Data.riskClass = 'risk-moderate';
+    } else {
+        test1Data.riskLevel = 'Alto';
+        test1Data.riskClass = 'risk-high';
+    }
+}
+function collectTest2Data() {
+    let totalScore = 0;
+    for (let i = 0; i < 7; i++) {
+        const question = test2Questions[i];
+        if (test2Data[question.name] !== undefined) {
+            totalScore += parseInt(test2Data[question.name]);
+        }
+    }
+    if (test2Data['pain-course'] !== undefined) {
+        totalScore += parseInt(test2Data['pain-course']);
+    }
+    if (test2Data['pain-radiate'] !== undefined) {
+        totalScore += parseInt(test2Data['pain-radiate']);
+    }
+    
+    test2Data.totalScore = totalScore;
+    
+    if (totalScore <= 13) {
+        test2Data.painType = 'Nociceptivo';
+        test2Data.painClass = 'pain-nociceptive';
+    } else if (totalScore <= 19) {
+        test2Data.painType = 'Ambiguo, posible dolor nociplástico';
+        test2Data.painClass = 'pain-ambiguous';
+    } else {
+        test2Data.painType = 'Muy probable dolor neuropático';
+        test2Data.painClass = 'pain-neuropathic';
+    }
+}
+function collectTest3Data() {
+    let totalScore = 0;
+    for (let i = 0; i < 25; i++) {
+        const question = test3Questions[i];
+        if (test3Data[question.name] !== undefined) {
+            totalScore += parseInt(test3Data[question.name]);
+        }
+    }
+    test3Data.totalScore = totalScore;
+}
+// Envío de datos
+function submitAllData() {
+    // Crear FormData para enviar los datos
+    const formData = new FormData();
+    
+    // Añadir código de verificación
+    formData.append('verificationCode', verificationCode);
+    
+    // Añadir resultados del Test 0
+    formData.append('test0_result', test0Data.result || '');
+    
+    // Añadir resultados del Test 1
+    formData.append('test1_riskLevel', test1Data.riskLevel || '');
+    formData.append('test1_totalScore', test1Data.totalScore || 0);
+    
+    // Añadir resultados del Test 2
+    formData.append('test2_painType', test2Data.painType || '');
+    formData.append('test2_totalScore', test2Data.totalScore || 0);
+    
+    // Añadir resultados del Test 3
+    formData.append('test3_totalScore', test3Data.totalScore || 0);
+    
+    // Función auxiliar para añadir respuestas de un test a FormData
+    function addTestResponsesToFormData(testData, questions, testPrefix) {
+        for (const key in testData) {
+            // Ignorar campos que no son preguntas
+            if (['totalScore', 'riskLevel', 'riskClass', 'painType', 'painClass', 'result', 'resultClass'].includes(key)) {
+                continue;
+            }
+            
+            // Encontrar la pregunta correspondiente
+            const question = questions.find(q => q.name === key);
+            if (!question) continue;
+            
+            // Formato: "testX_id_pregunta=respuesta"
+            const fieldName = `${testPrefix}_${question.id}`;
+            
+            if (Array.isArray(testData[key])) {
+                // Es un checkbox (múltiples respuestas)
+                // Uniremos todas las respuestas con comas
+                const responseTexts = testData[key].join(', ');
+                formData.append(fieldName, responseTexts);
+            } else {
+                // Es una respuesta única
+                let responseText = testData[key];
+                
+                // Para escalas, obtener el texto correspondiente
+                if (question.type === 'scale') {
+                    // Buscar la opción que coincide con el valor
+                    if (question.options) {
+                        const option = question.options.find(opt => opt.value === testData[key]);
+                        if (option) {
+                            responseText = option.label;
+                        }
+                    } else {
+                        // Para escalas numéricas, usar el formato "valor=texto_descriptivo"
+                        const scaleLabels = question.labels;
+                        if (scaleLabels && scaleLabels.length === 2) {
+                            if (testData[key] === question.min) {
+                                responseText = scaleLabels[0];
+                            } else if (testData[key] === question.max) {
+                                responseText = scaleLabels[1];
+                            } else {
+                                // Para valores intermedios, mostrar el valor numérico
+                                responseText = `${testData[key]}`;
+                            }
+                        }
+                    }
+                }
+                
+                formData.append(fieldName, responseText);
+            }
+        }
+    }
+    
+    // Añadir respuestas de cada test
+    addTestResponsesToFormData(test0Data, test0Questions, 'test0');
+    addTestResponsesToFormData(test1Data, test1Questions, 'test1');
+    addTestResponsesToFormData(test2Data, test2Questions, 'test2');
+    addTestResponsesToFormData(test3Data, test3Questions, 'test3');
+    
+    // Añadir la imagen del gráfico radar en binario
+    if (radarChartImage) {
+        formData.append('radarChart', radarChartImage, 'radarChart.png');
+    }
+    
+    // Añadir la imagen del gráfico de dolor en binario
+    if (painChartImage) {
+        formData.append('painChart', painChartImage, 'painChart.png');
+    }
+    
+    // Enviar los datos formateados
+    fetch('https://hook.eu2.make.com/xa1odkope3ol5p4gazw2bkwnzr4egv9h', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => {
+        if (response.ok) {
+            showCelebration('Resultados enviados con éxito a su sanitario');
+            setTimeout(() => {
+                displayResults();
+            }, 2000);
+        } else {
+            throw new Error('Error al enviar datos');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('Error al enviar los datos. Por favor, inténtelo de nuevo.');
+    });
+}
+// Mostrar resultados
+function displayResults() {
+    test0Section.classList.remove('active');
+    resultsSection.classList.add('active');
+    
+    const test1Results = document.getElementById('test1-results');
+    test1Results.innerHTML = `
+        <div class="result-item">
+            <h4>Puntuación total: ${test1Data.totalScore}</h4>
+            <p>Nivel de riesgo: <span class="risk-indicator ${test1Data.riskClass}">${test1Data.riskLevel}</span></p>
+        </div>
+        <div class="result-item">
+            <h4>Respuestas:</h4>
+            <p><strong>1. Zonas de dolor:</strong> ${test1Data['pain-location'] ? test1Data['pain-location'].join(', ') : 'No respondido'}</p>
+            ${generateTest1AnswersHTML()}
+        </div>
+    `;
+    
+    const test2Results = document.getElementById('test2-results');
+    test2Results.innerHTML = `
+        <div class="result-item">
+            <h4>Puntuación total: ${test2Data.totalScore}</h4>
+            <p>Tipo de dolor: <span class="pain-type ${test2Data.painClass}">${test2Data.painType}</span></p>
+        </div>
+        <div class="result-item">
+            <h4>Respuestas:</h4>
+            ${generateTest2AnswersHTML()}
+        </div>
+    `;
+    
+    const test3Results = document.getElementById('test3-results');
+    test3Results.innerHTML = `
+        <div class="result-item">
+            <h4>Puntuación total Parte A: ${test3Data.totalScore}</h4>
+            <p>Impacto del dolor y severidad: ${getSeverityLevel(test3Data.totalScore)}</p>
+        </div>
+        <div class="result-item">
+            <h4>Respuestas Parte A:</h4>
+            ${generateTest3PartAAnswersHTML()}
+        </div>
+        <div class="result-item">
+            <h4>Respuestas Parte B:</h4>
+            ${generateTest3PartBAnswersHTML()}
+        </div>
+    `;
+}
+function getSeverityLevel(score) {
+    if (score < 25) return 'Bajo impacto y severidad';
+    if (score < 50) return 'Impacto y severidad moderados';
+    if (score < 75) return 'Alto impacto y severidad';
+    return 'Muy alto impacto y severidad';
+}
+function generateTest0AnswersHTML() {
+    let html = '';
+    const questionLabels = {
+        'cancer-history': '1. ¿Has tenido cáncer alguna vez?',
+        'weight-loss': '2. ¿Has perdido peso sin querer en los últimos 3–6 meses?',
+        'night-pain': '3. ¿Tienes dolor nocturno que no mejora al descansar?',
+        'fatigue-appetite': '4. ¿Te notas muy cansado, sin apetito o "hecho polvo" sin explicación?',
+        'pain-not-improve': '5. ¿Tu dolor no mejora nada tras 4–6 semanas de cuidados habituales?',
+        'fever-chills': '6. ¿Tienes fiebre (≥38 °C) o escalofríos?',
+        'immunosuppression': '7. ¿Tomas corticoides a largo plazo, tienes defensas bajas, VIH, trasplante o diabetes mal controlada?',
+        'drug-use-infection': '8. ¿Has usado drogas por vía intravenosa o tenido una infección reciente (urinaria, dental, piel, respiratoria)?',
+        'constant-pain-tapping': '9. ¿Tu dolor es constante y te duele al percutir/tocar la columna?',
+        'recent-surgery-wound': '10. ¿Has tenido cirugía reciente o una herida cerca de la zona?',
+        'major-impact': '11. ¿Has sufrido un golpe importante (accidente, caída desde altura)?',
+        'minor-impact-osteoporosis': '12. ¿Has tenido un golpe menor pero tienes osteoporosis o >70 años?',
+        'long-term-steroids': '13. ¿Usas corticoides desde hace tiempo?',
+        'localized-pain-deformity': '14. ¿Notas dolor muy localizado, con deformidad o duele al dar un golpecito sobre el hueso?',
+        'tingling-weakness-after-impact': '15. ¿Tras el golpe aparecieron hormigueos o debilidad?',
+        'urination-difficulty': '16. ¿Tienes dificultad para orinar, no puedes empezar a orinar o hay incontinencia reciente?',
+        'perineal-numbness': '17. ¿Notas entumecimiento en zona perineal/genital ("como sentado en una silla de montar")?',
+        'both-legs-weakness': '18. ¿Tienes debilidad en ambas piernas que va a más?',
+        'sciatica-both-legs': '19. ¿Dolor tipo ciática en ambas piernas o alteración del control de heces?',
+        'sexual-problems': '20. ¿Problemas sexuales nuevos desde que empezó el dolor lumbar?'
+    };
+    
+    for (const key in test0Data) {
+        if (!['result', 'resultClass'].includes(key)) {
+            html += `<p><strong>${questionLabels[key]}:</strong> ${test0Data[key]}</p>`;
+        }
+    }
+    
+    return html;
+}
+function generateTest1AnswersHTML() {
+    let html = '';
+    const questionLabels = {
+        'work-loss': '2. Días de trabajo perdidos',
+        'pain-duration': '3. Duración del dolor',
+        'work-heavy': '4. Trabajo pesado o monótono',
+        'pain-week': '5. Dolor durante la última semana',
+        'pain-3months': '6. Dolor en los últimos 3 meses',
+        'pain-frequency': '7. Frecuencia de episodios de dolor',
+        'pain-decrease': '8. Capacidad para disminuir el dolor',
+        'anxiety': '9. Nivel de ansiedad',
+        'depression': '10. Sensación depresiva',
+        'risk-persistent': '11. Riesgo de dolor persistente',
+        'work-probability': '12. Probabilidad de trabajar en 6 meses',
+        'job-satisfaction': '13. Satisfacción con el trabajo',
+        'physical-activity-worse': '14. La actividad física empeora el dolor',
+        'pain-increase-stop': '15. Dejar actividades ante aumento del dolor',
+        'work-with-pain': '16. Realizar trabajo habitual con dolor',
+        'light-activity': '17. Realizar actividad ligera',
+        'walk-hour': '18. Caminar durante una hora',
+        'housework': '19. Hacer tareas domésticas',
+        'weekly-shopping': '20. Hacer la compra semanal',
+        'sleep-night': '21. Dormir por la noche'
+    };
+    
+    for (const key in test1Data) {
+        if (!['pain-location','totalScore','riskLevel','riskClass'].includes(key)) {
+            html += `<p><strong>${questionLabels[key]}:</strong> ${test1Data[key]}</p>`;
+        }
+    }
+    
+    return html;
+}
+function generateTest2AnswersHTML() {
+    let html = '';
+    const questionLabels = {
+        'burning': '1. Sensación de quemazón',
+        'tingling': '2. Sensación de hormigueo',
+        'light-touch': '3. Dolor con ligero roce',
+        'electric-shock': '4. Ataques de dolor repentinos',
+        'cold-heat': '5. Dolor con frío o calor',
+        'light-pressure': '6. Dolor con ligera presión',
+        'numbness': '7. Sensación de entumecimiento',
+        'pain-course': '8. Curso del dolor',
+        'pain-radiate': '9. El dolor se irradia'
+    };
+    
+    const painCourseLabels = {
+        '0': 'Dolor constante con ligeras fluctuaciones',
+        '-1': 'Dolor constante con ataques de dolor',
+        '1': 'Ataques de dolor sin dolor entre los ataques',
+        '2': 'Ataques de dolor frecuentes con dolor entre los ataques'
+    };
+    
+    for (const key in test2Data) {
+        if (!['totalScore','painType','painClass'].includes(key)) {
+            if (key === 'pain-course') {
+                html += `<p><strong>${questionLabels[key]}:</strong> ${painCourseLabels[test2Data[key]]}</p>`;
+            } else if (key === 'pain-radiate') {
+                html += `<p><strong>${questionLabels[key]}:</strong> ${test2Data[key] === '2' ? 'Sí' : 'No'}</p>`;
+            } else {
+                html += `<p><strong>${questionLabels[key]}:</strong> ${test2Data[key]}</p>`;
+            }
+        }
+    }
+    
+    return html;
+}
+function generateTest3PartAAnswersHTML() {
+    let html = '';
+    const questionLabels = {
+        'morning-tiredness': '1. Me siento cansado cuando me levanto por la mañana',
+        'muscle-stiffness': '2. Siento mis músculos rígidos y doloridos',
+        'anxiety-attacks': '3. Tengo ataques de ansiedad',
+        'teeth-grinding': '4. Rechino o aprieto los dientes',
+        'bowel-problems': '5. Tengo problemas de diarrea y/o estreñimiento',
+        'daily-activities-help': '6. Necesito ayuda para hacer mis actividades de la vida diaria',
+        'light-sensitivity': '7. Soy sensible a las luces brillantes o intensas',
+        'easily-tired': '8. Me canso muy fácilmente cuando estoy físicamente activo',
+        'whole-body-pain': '9. Siento dolor en todo mi cuerpo',
+        'headaches': '10. Tengo dolores de cabeza',
+        'bladder-discomfort': '11. Siento molestia en la vejiga y/o quemazón al orinar',
+        'poor-sleep': '12. No duermo bien',
+        'concentration-difficulty': '13. Tengo dificultad para concentrarme',
+        'skin-problems': '14. Tengo problemas en la piel como sequedad, picor o sarpullido',
+        'stress-worsens-pain': '15. El estrés hace que mi dolor empeore',
+        'sad-depressed': '16. Me siento triste o deprimido',
+        'low-energy': '17. Tengo poca energía',
+        'neck-shoulder-tension': '18. Tengo tensión muscular en mi cuello y hombros',
+        'jaw-pain': '19. Tengo dolor en mi mandíbula',
+        'smell-sensitivity': '20. Algunos olores, como los perfumes, me marean y dan náuseas',
+        'frequent-urination': '21. Tengo que orinar frecuentemente',
+        'leg-discomfort': '22. Siento molestias en las piernas y las muevo constantemente cuando estoy en la cama',
+        'memory-problems': '23. Tengo dificultad para recordar cosas',
+        'childhood-trauma': '24. Sufrí un trauma psíquico de niño/a',
+        'pelvic-pain': '25. Tengo dolor en la zona de la pelvis'
+    };
+    
+    const frequencyLabels = {
+        0: 'Nunca',
+        1: 'Rara vez',
+        2: 'A veces',
+        3: 'A menudo',
+        4: 'Siempre'
+    };
+    
+    for (const key in test3Data) {
+        if (questionLabels[key]) {
+            html += `<p><strong>${questionLabels[key]}:</strong> ${frequencyLabels[test3Data[key]]}</p>`;
+        }
+    }
+    
+    return html;
+}
+function generateTest3PartBAnswersHTML() {
+    let html = '';
+    const questionLabels = {
+        'restless-legs': '1. ¿Te han diagnosticado de síndrome de piernas inquietas?',
+        'chronic-fatigue': '2. ¿Te han diagnosticado de síndrome de fatiga crónica?',
+        'fibromyalgia': '3. ¿Te han diagnosticado de fibromialgia?',
+        'tmj-disorder': '4. ¿Te han diagnosticado de enfermedad de la articulación temporo-mandibular?',
+        'migraine': '5. ¿Te han diagnosticado de migraña o cefalea tensional?',
+        'irritable-bowel': '6. ¿Te han diagnosticado de síndrome de colon irritable?',
+        'chemical-sensitivity': '7. ¿Te han diagnosticado de sensibilidad química múltiple?',
+        'cervical-injury': '8. ¿Te han diagnosticado de lesión cervical (incluyendo latigazo cervical)?',
+        'anxiety-panic': '9. ¿Te han diagnosticado de ansiedad o ataques de pánico?',
+        'depression': '10. ¿Te han diagnosticado de depresión?'
+    };
+    
+    for (const key in test3Data) {
+        if (questionLabels[key]) {
+            html += `<p><strong>${questionLabels[key]}:</strong> ${test3Data[key]}</p>`;
+        }
+    }
+    
+    return html;
+}
+// Notificaciones y celebración
+function showNotification(message) {
+    document.getElementById('notification-message').textContent = message;
+    notification.classList.add('show');
+    setTimeout(() => {
+        notification.classList.remove('show');
+    }, 3000);
+}
+function showCelebration(message) {
+    document.getElementById('celebration-message').textContent = message;
+    celebration.classList.add('show');
+    setTimeout(() => {
+        celebration.classList.remove('show');
+    }, 2000);
+}
+</script>
+</body>
+</html>
+
